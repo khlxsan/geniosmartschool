@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ruang Belajar Siswa — Genio Smart School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/style.css"/>
+  <link rel="stylesheet" href="../../css/dashboard.css"/>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo">G</div>
+      <div class="sidebar__brand">Genio<span>Smart School</span></div>
+    </div>
+    
+    <div class="sidebar__user">
+      <div class="sidebar__avatar" id="userInitial" style="background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark)); color: var(--color-gray-900);">S</div>
+      <div class="sidebar__user-info">
+        <div class="sidebar__username" id="userName">Memuat...</div>
+        <span class="sidebar__role-badge sidebar__role-badge--siswa">Siswa</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-title">Ruang Belajar</div>
+      <a href="dashboard.html" class="sidebar__nav-item active">
+        <span class="nav-icon">🏠</span>
+        <span>Beranda</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">📚</span>
+        <span>Pelajaran Saya</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">📈</span>
+        <span>Nilai & Progres</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="sidebar__logout" id="btnLogout">
+        <span class="nav-icon">🚪</span>
+        <span>Keluar</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="topbar__menu-btn" id="menuBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1 class="topbar__page-title">Ruang Belajar</h1>
+          <span class="topbar__subtitle">Lanjutkan petualangan belajarmu!</span>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <div class="topbar__greeting" style="background: var(--color-accent-light); padding: 0.4rem 1rem; border-radius: 999px; font-weight: 600; color: var(--color-gray-900);">
+          Skor: <span id="totalScore">0</span> 🏆
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Welcome Card -->
+      <div class="section-card" style="background: linear-gradient(135deg, var(--color-accent), #F57F17); color: var(--color-gray-900);">
+        <div class="section-card__body">
+          <h2 style="font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem;">Hai, <span id="greetingName">Siswa</span>! Siap belajar hari ini? 🚀</h2>
+          <p style="opacity: 0.9; max-width: 600px; font-weight: 500;">Pilih mata pelajaran di bawah untuk mulai mengakses materi, menonton rekaman, atau mengerjakan latihan soal terbaru.</p>
+        </div>
+      </div>
+
+      <!-- Mapel List -->
+      <div class="section-card">
+        <div class="section-card__header">
+          <h2 class="section-card__title">Pilih Pelajaran</h2>
+        </div>
+        <div class="section-card__body">
+          <div id="mapelContainer" class="mapel-grid">
+            <div class="text-center" style="grid-column: 1 / -1; padding: 2rem;">
+              <div class="gs-spinner" style="margin: 0 auto 1rem;"></div>
+              <p>Mencari mata pelajaran untukmu...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { protectPage, logoutUser } from '../../js/auth.js';
+  import { db } from '../../js/firebase-config.js';
+  import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  let currentUser;
+
+  // Protect page (only 'siswa' allowed)
+  try {
+    currentUser = await protectPage('siswa');
+    
+    // Set UI
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('greetingName').textContent = currentUser.name.split(' ')[0];
+    document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+    
+    loadMapel();
+  } catch (error) {
+    console.error("Auth error:", error);
+  }
+
+  // Load Mapel based on School Code
+  async function loadMapel() {
+    const container = document.getElementById('mapelContainer');
+    try {
+      const q = query(
+        collection(db, "mapel"), 
+        where("siswaIds", "array-contains", currentUser.uid)
+      );
+      
+      const querySnapshot = await getDocs(q);
+      
+      if (querySnapshot.empty) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-state__icon">📭</div>
+            <h3 class="empty-state__title">Belum Ada Pelajaran</h3>
+            <p class="empty-state__desc">Tentor di sekolahmu belum menambahkan mata pelajaran apapun.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        html += `
+          <a href="#" class="mapel-card" onclick="alert('Fitur materi dan latihan soal segera hadir')">
+            <div class="mapel-card__icon" style="background: var(--color-accent-light); color: var(--color-gray-900);">
+              ${data.icon || '📚'}
+            </div>
+            <h3 class="mapel-card__name">${data.nama}</h3>
+            <div class="mapel-card__info">Klik untuk mulai belajar</div>
+          </a>
+        `;
+      });
+      
+      container.innerHTML = html;
+    } catch (error) {
+      console.error("Error fetching mapel:", error);
+      container.innerHTML = `<div class="text-center text-error" style="grid-column: 1 / -1; padding: 2rem;">Gagal memuat pelajaran.</div>`;
+    }
+  }
+
+  // Logout
+  document.getElementById('btnLogout').addEventListener('click', logoutUser);
+
+  // Mobile Menu
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+
+  menuBtn.addEventListener('click', () => {
+    sidebar.classList.add('open');
+    overlay.classList.add('show');
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+</script>
+</body>
+</html>

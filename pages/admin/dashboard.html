@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Admin — Genio Smart School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/style.css"/>
+  <link rel="stylesheet" href="../../css/dashboard.css"/>
+  <style>
+    .admin-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+    .action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .list-container { max-height: 400px; overflow-y: auto; background: white; border-radius: 12px; border: 1px solid var(--color-gray-200); }
+    .list-item { padding: 1rem; border-bottom: 1px solid var(--color-gray-100); display: flex; justify-content: space-between; align-items: center; }
+    .list-item:last-child { border-bottom: none; }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; max-height: 200px; overflow-y: auto; padding: 0.5rem; border: 1px solid var(--color-gray-200); border-radius: 8px; }
+    .checkbox-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer; }
+    
+    .btn-icon { background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 4px; border-radius: 4px; transition: background 0.2s; }
+    .btn-icon:hover { background: var(--color-gray-100); }
+    .btn-icon--edit { color: var(--color-primary); }
+    .btn-icon--delete { color: var(--color-error); }
+    
+    .assignment-tag { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--color-primary-bg); color: var(--color-primary); padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600; margin: 0.2rem; }
+    .assignment-tag .remove { cursor: pointer; font-weight: 800; }
+    
+    .school-assignment-card { border: 1px solid var(--color-gray-200); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; background: var(--color-gray-50); }
+    .assignment-list { margin-top: 1rem; display: flex; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo" style="background: var(--color-gray-800);">A</div>
+      <div class="sidebar__brand">Admin<span>Genio Center</span></div>
+    </div>
+    
+    <div class="sidebar__user">
+      <div class="sidebar__avatar" id="userInitial" style="background: var(--color-gray-700);">A</div>
+      <div class="sidebar__user-info">
+        <div class="sidebar__username" id="userName">Administrator</div>
+        <span class="sidebar__role-badge" style="background: #10B981; color: white;">Super Admin</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-title">Menu Manajemen</div>
+      <a href="#" class="sidebar__nav-item active">
+        <span class="nav-icon">⚙️</span>
+        <span>Kontrol Utama</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="sidebar__logout" id="btnLogout">
+        <span class="nav-icon">🚪</span>
+        <span>Keluar Sistem</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar__left">
+        <div>
+          <h1 class="topbar__page-title">Dashboard Administrator</h1>
+          <span class="topbar__subtitle">Kelola sekolah, mata pelajaran, dan pengguna</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="admin-grid">
+        
+        <!-- MANAJEMEN SEKOLAH & MAPEL -->
+        <div class="grid-2">
+          <!-- Card Sekolah -->
+          <div class="section-card">
+            <div class="section-card__body">
+              <div class="action-bar">
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Daftar Sekolah</h3>
+                <button class="btn btn-primary btn-sm" onclick="prepareAddSekolah()">+ Tambah Sekolah</button>
+              </div>
+              <div class="list-container" id="listSekolah">
+                <div class="text-center" style="padding: 2rem;">Memuat data...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Mapel -->
+          <div class="section-card">
+            <div class="section-card__body">
+              <div class="action-bar">
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Daftar Mata Pelajaran</h3>
+                <button class="btn btn-accent btn-sm" onclick="prepareAddMapel()">+ Tambah Mapel</button>
+              </div>
+              <div class="list-container" id="listMapel">
+                <div class="text-center" style="padding: 2rem;">Memuat data...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANAJEMEN PENGGUNA -->
+        <div class="section-card">
+          <div class="section-card__body">
+            <div class="action-bar">
+              <h3 style="font-size: 1.2rem; font-weight: 800;">Manajemen Akun Pengguna</h3>
+              <button class="btn btn-secondary" onclick="prepareAddUser()">+ Buat Akun Baru</button>
+            </div>
+            <div class="table-wrapper">
+              <table class="gs-table">
+                <thead>
+                  <tr>
+                    <th>Nama Lengkap</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Sekolah & Mapel</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tableUsers">
+                  <tr><td colspan="5" class="text-center" style="padding: 2rem;">Memuat data pengguna...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<!-- Modal Sekolah -->
+<div class="modal-overlay" id="modalSekolah">
+  <div class="modal">
+    <div class="modal__header">
+      <h3 class="modal__title" id="sekolahModalTitle">Tambah Sekolah Baru</h3>
+      <button class="modal__close" onclick="closeModal('modalSekolah')">×</button>
+    </div>
+    <form id="formSekolah">
+      <div class="modal__body">
+        <input type="hidden" id="editSekolahId">
+        <div class="form-group">
+          <label class="form-label">Nama Sekolah <span class="required">*</span></label>
+          <input type="text" class="form-control" id="sekolahNama" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kode Unik Sekolah <span class="required">*</span></label>
+          <input type="text" class="form-control" id="sekolahKode" placeholder="Contoh: SMAN1YK" required style="text-transform: uppercase;">
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="submit" class="btn btn-primary" id="btnSaveSekolah">Simpan Sekolah</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Mapel -->
+<div class="modal-overlay" id="modalMapel">
+  <div class="modal">
+    <div class="modal__header">
+      <h3 class="modal__title" id="mapelModalTitle">Tambah Mata Pelajaran</h3>
+      <button class="modal__close" onclick="closeModal('modalMapel')">×</button>
+    </div>
+    <form id="formMapel">
+      <div class="modal__body">
+        <input type="hidden" id="editMapelId">
+        <div class="form-group">
+          <label class="form-label">Pilih Sekolah <span class="required">*</span></label>
+          <select class="form-control" id="mapelSekolah" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Mapel <span class="required">*</span></label>
+          <input type="text" class="form-control" id="mapelNama" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ikon (Opsional)</label>
+          <input type="text" class="form-control" id="mapelIcon" value="📚">
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="submit" class="btn btn-accent" id="btnSaveMapel">Simpan Mapel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal User -->
+<div class="modal-overlay" id="modalUser">
+  <div class="modal" style="max-width: 700px;">
+    <div class="modal__header">
+      <h3 class="modal__title" id="userModalTitle">Buat Akun Pengguna Baru</h3>
+      <button class="modal__close" onclick="closeModal('modalUser')">×</button>
+    </div>
+    <form id="formUser">
+      <div class="modal__body">
+        <input type="hidden" id="editUserId">
+        <div class="grid-2 gap-md">
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap <span class="required">*</span></label>
+            <input type="text" class="form-control" id="userNameInput" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role <span class="required">*</span></label>
+            <select class="form-control" id="userRole" required onchange="handleRoleChange()">
+              <option value="siswa">Siswa</option>
+              <option value="tentor">Tentor</option>
+              <option value="guru">Guru</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="grid-2 gap-md" id="userAuthFields">
+          <div class="form-group">
+            <label class="form-label">Email Login <span class="required">*</span></label>
+            <input type="email" class="form-control" id="userEmail" placeholder="nama@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password Sementara <span class="required">*</span></label>
+            <input type="text" class="form-control" id="userPassword" value="genio123">
+          </div>
+        </div>
+
+        <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--color-gray-100);">
+        
+        <div class="form-group" id="singleSekolahGroup" style="display: none;">
+          <label class="form-label">Pilih Sekolah <span class="required">*</span></label>
+          <select class="form-control" id="singleSekolah" onchange="renderSingleMapel()"></select>
+        </div>
+
+        <div class="form-group" id="singleMapelGroup" style="display: none;">
+          <label class="form-label">Pilih Mata Pelajaran <span class="required">*</span></label>
+          <select class="form-control" id="singleMapel"></select>
+        </div>
+
+        <div id="assignmentSection">
+          <h4 style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--color-gray-700);">Penugasan Sekolah & Mapel</h4>
+          
+          <div class="school-assignment-card">
+            <div class="form-group">
+              <label class="form-label">Pilih Sekolah</label>
+              <select class="form-control" id="assignmentSekolah" onchange="renderMapelCheckboxes()"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pilih Mapel</label>
+              <div class="checkbox-grid" id="assignmentMapelCheckboxes">
+                <div style="color: var(--color-gray-500); font-size: 0.8rem; padding: 0.5rem;">Pilih sekolah dahulu...</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm w-full" onclick="addAssignment()">+ Tambahkan Penugasan</button>
+          </div>
+          
+          <div id="currentAssignments" class="assignment-list">
+            <!-- List of added assignments will appear here -->
+          </div>
+        </div>
+
+      </div>
+      <div class="modal__footer">
+        <button type="submit" class="btn btn-secondary" id="btnSaveUser">Simpan Akun</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  import { protectPage, logoutUser } from '../../js/auth.js';
+  import { db } from '../../js/firebase-config.js';
+  import { 
+    collection, query, getDocs, addDoc, serverTimestamp, setDoc, 
+    doc, updateDoc, arrayUnion, arrayRemove, getDoc, deleteDoc 
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { showToast } from '../../js/utils.js';
+  
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signOut as secondarySignOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  
+  const firebaseConfig = {
+    apiKey: "AIzaSyBJdw66tSt23MEEiav0KNBqK2YehFam8x0",
+    authDomain: "genioweb.firebaseapp.com",
+    projectId: "genioweb",
+    storageBucket: "genioweb.firebasestorage.app",
+    messagingSenderId: "790295953193",
+    appId: "1:790295953193:web:a9d8684e84b64a1aeec138"
+  };
+  
+  const secondaryApp = initializeApp(firebaseConfig, "SecondaryAuthApp");
+  const secondaryAuth = getAuth(secondaryApp);
+
+  let currentUser;
+  let allSekolah = [];
+  let allMapel = [];
+  let userAssignments = []; // Array of { sekolahId, mapelIds: [] }
+
+  // Protect page (only 'admin' allowed)
+  try {
+    currentUser = await protectPage('admin');
+    document.getElementById('userName').textContent = currentUser.name;
+    loadData();
+  } catch (error) {
+    console.error("Auth error:", error);
+  }
+
+  async function loadData() {
+    await fetchSekolah();
+    await fetchMapel();
+    await fetchUsers();
+  }
+
+  async function fetchSekolah() {
+    const q = query(collection(db, "sekolah"));
+    const snap = await getDocs(q);
+    allSekolah = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    
+    let html = '';
+    let options = '<option value="" disabled selected>-- Pilih Sekolah --</option>';
+    allSekolah.forEach(s => {
+      html += `
+        <div class="list-item">
+          <div><strong>${s.nama}</strong><br><small style="color:var(--color-gray-500)">Kode: ${s.kode}</small></div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-icon btn-icon--edit" onclick="prepareEditSekolah('${s.id}')">✏️</button>
+            <button class="btn-icon btn-icon--delete" onclick="handleDeleteSekolah('${s.id}')">🗑️</button>
+          </div>
+        </div>`;
+      options += `<option value="${s.id}">${s.nama} (${s.kode})</option>`;
+    });
+    document.getElementById('listSekolah').innerHTML = html || '<div class="text-center p-md">Belum ada sekolah</div>';
+    document.getElementById('mapelSekolah').innerHTML = options;
+    document.getElementById('assignmentSekolah').innerHTML = options;
+    document.getElementById('singleSekolah').innerHTML = options;
+  }
+
+  async function fetchMapel() {
+    const q = query(collection(db, "mapel"));
+    const snap = await getDocs(q);
+    allMapel = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    
+    let html = '';
+    allMapel.forEach(m => {
+      const sekolahNama = allSekolah.find(s => s.id === m.sekolahId)?.nama || 'Unknown';
+      html += `
+        <div class="list-item">
+          <div><strong>${m.icon} ${m.nama}</strong><br><small style="color:var(--color-gray-500)">${sekolahNama}</small></div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-icon btn-icon--edit" onclick="prepareEditMapel('${m.id}')">✏️</button>
+            <button class="btn-icon btn-icon--delete" onclick="handleDeleteMapel('${m.id}')">🗑️</button>
+          </div>
+        </div>`;
+    });
+    document.getElementById('listMapel').innerHTML = html || '<div class="text-center p-md">Belum ada mapel</div>';
+  }
+
+  async function fetchUsers() {
+    const q = query(collection(db, "users"));
+    const snap = await getDocs(q);
+    let html = '';
+    snap.forEach(d => {
+      const data = d.data();
+      if(data.role === 'admin') return;
+      
+      const badgeClass = data.role === 'tentor' ? 'badge-primary' : (data.role === 'guru' ? 'badge-secondary' : 'badge-warning');
+      
+      // Render assignments / sekolah info
+      let assignmentHtml = '';
+      if (data.role === 'guru') {
+        const sName = allSekolah.find(s => s.id === data.sekolahId)?.nama;
+        assignmentHtml = sName ? `<div><strong>${sName}</strong></div>` : (data.schoolCode ? `<div>Kode: ${data.schoolCode}</div>` : '-');
+      } else if (data.role === 'siswa') {
+        const sName = allSekolah.find(s => s.id === data.sekolahId)?.nama;
+        const mId = (data.mapelIds && data.mapelIds.length > 0) ? data.mapelIds[0] : null;
+        const mName = allMapel.find(m => m.id === mId)?.nama || '-';
+        assignmentHtml = sName ? `<div><strong>${sName}</strong><br><small>${mName}</small></div>` : (data.schoolCode ? `<div>Kode: ${data.schoolCode}</div>` : '-');
+      } else {
+        if (data.assignments && data.assignments.length > 0) {
+          data.assignments.forEach(as => {
+            const sName = allSekolah.find(s => s.id === as.sekolahId)?.nama || 'Deleted';
+            assignmentHtml += `<div style="margin-bottom: 4px;"><strong>${sName}:</strong> ${as.mapelIds.length} Mapel</div>`;
+          });
+        } else if (data.sekolahId) {
+          // Fallback for old single-school data
+          const sName = allSekolah.find(s => s.id === data.sekolahId)?.nama;
+          assignmentHtml = sName ? `<div><strong>${sName}:</strong> ${(data.mapelIds || []).length} Mapel</div>` : (data.schoolCode ? `<div>Kode: ${data.schoolCode}</div>` : '-');
+        } else {
+          assignmentHtml = data.schoolCode ? `<div>Kode: ${data.schoolCode}</div>` : '-';
+        }
+      }
+
+      html += `<tr>
+        <td><strong>${data.name}</strong></td>
+        <td>${data.email}</td>
+        <td><span class="badge ${badgeClass}" style="text-transform: capitalize;">${data.role}</span></td>
+        <td><div style="font-size: 0.75rem;">${assignmentHtml || '-'}</div></td>
+        <td>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-icon btn-icon--edit" onclick="prepareEditUser('${data.uid}')">✏️</button>
+            <button class="btn-icon btn-icon--delete" onclick="handleDeleteUser('${data.uid}')">🗑️</button>
+          </div>
+        </td>
+      </tr>`;
+    });
+    document.getElementById('tableUsers').innerHTML = html || '<tr><td colspan="5" class="text-center">Belum ada pengguna terdaftar</td></tr>';
+  }
+
+  // --- Modal Utilities ---
+  window.openModal = (id) => document.getElementById(id).classList.add('active');
+  window.closeModal = (id) => {
+    document.getElementById(id).classList.remove('active');
+    document.getElementById('formSekolah').reset();
+    document.getElementById('formMapel').reset();
+    document.getElementById('formUser').reset();
+    document.getElementById('editSekolahId').value = '';
+    document.getElementById('editMapelId').value = '';
+    document.getElementById('editUserId').value = '';
+    userAssignments = [];
+    renderCurrentAssignments();
+  };
+
+  // --- Sekolah Handlers ---
+  window.prepareAddSekolah = () => {
+    document.getElementById('sekolahModalTitle').textContent = 'Tambah Sekolah Baru';
+    document.getElementById('editSekolahId').value = '';
+    openModal('modalSekolah');
+  };
+
+  window.prepareEditSekolah = async (id) => {
+    const docSnap = await getDoc(doc(db, "sekolah", id));
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      document.getElementById('sekolahModalTitle').textContent = 'Edit Sekolah';
+      document.getElementById('editSekolahId').value = id;
+      document.getElementById('sekolahNama').value = data.nama;
+      document.getElementById('sekolahKode').value = data.kode;
+      openModal('modalSekolah');
+    }
+  };
+
+  document.getElementById('formSekolah').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('editSekolahId').value;
+    const btn = document.getElementById('btnSaveSekolah'); 
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    
+    const data = {
+      nama: document.getElementById('sekolahNama').value,
+      kode: document.getElementById('sekolahKode').value.toUpperCase(),
+      updatedAt: serverTimestamp()
+    };
+
+    try {
+      if (id) {
+        await updateDoc(doc(db, "sekolah", id), data);
+        showToast('Sekolah berhasil diperbarui', 'success');
+      } else {
+        data.createdAt = serverTimestamp();
+        await addDoc(collection(db, "sekolah"), data);
+        showToast('Sekolah berhasil ditambahkan', 'success');
+      }
+      closeModal('modalSekolah');
+      await fetchSekolah();
+    } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+    btn.disabled = false; btn.textContent = 'Simpan Sekolah';
+  });
+
+  window.handleDeleteSekolah = async (id) => {
+    if (confirm('Hapus sekolah ini? Mata pelajaran terkait mungkin terpengaruh.')) {
+      try {
+        await deleteDoc(doc(db, "sekolah", id));
+        showToast('Sekolah dihapus', 'info');
+        await fetchSekolah();
+      } catch (err) { showToast('Gagal hapus', 'error'); }
+    }
+  };
+
+  // --- Mapel Handlers ---
+  window.prepareAddMapel = () => {
+    document.getElementById('mapelModalTitle').textContent = 'Tambah Mata Pelajaran';
+    document.getElementById('editMapelId').value = '';
+    openModal('modalMapel');
+  };
+
+  window.prepareEditMapel = async (id) => {
+    const docSnap = await getDoc(doc(db, "mapel", id));
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      document.getElementById('mapelModalTitle').textContent = 'Edit Mapel';
+      document.getElementById('editMapelId').value = id;
+      document.getElementById('mapelSekolah').value = data.sekolahId;
+      document.getElementById('mapelNama').value = data.nama;
+      document.getElementById('mapelIcon').value = data.icon;
+      openModal('modalMapel');
+    }
+  };
+
+  document.getElementById('formMapel').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('editMapelId').value;
+    const btn = document.getElementById('btnSaveMapel');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    
+    const data = {
+      sekolahId: document.getElementById('mapelSekolah').value,
+      nama: document.getElementById('mapelNama').value,
+      icon: document.getElementById('mapelIcon').value || '📚',
+      updatedAt: serverTimestamp()
+    };
+
+    try {
+      if (id) {
+        await updateDoc(doc(db, "mapel", id), data);
+        showToast('Mapel diperbarui', 'success');
+      } else {
+        data.createdAt = serverTimestamp();
+        data.soalCount = 0;
+        await addDoc(collection(db, "mapel"), data);
+        showToast('Mapel ditambahkan', 'success');
+      }
+      closeModal('modalMapel');
+      await fetchMapel();
+    } catch (err) { showToast('Gagal: ' + err.message, 'error'); }
+    btn.disabled = false; btn.textContent = 'Simpan Mapel';
+  });
+
+  window.handleDeleteMapel = async (id) => {
+    if (confirm('Hapus mata pelajaran ini?')) {
+      try {
+        await deleteDoc(doc(db, "mapel", id));
+        showToast('Mapel dihapus', 'info');
+        await fetchMapel();
+      } catch (err) { showToast('Gagal hapus', 'error'); }
+    }
+  };
+
+  // --- User Handlers ---
+  window.prepareAddUser = () => {
+    document.getElementById('userModalTitle').textContent = 'Buat Akun Baru';
+    document.getElementById('editUserId').value = '';
+    document.getElementById('userAuthFields').style.display = 'grid';
+    document.getElementById('userEmail').required = true;
+    document.getElementById('userPassword').required = true;
+    userAssignments = [];
+    document.getElementById('userRole').value = 'siswa';
+    handleRoleChange();
+    renderCurrentAssignments();
+    openModal('modalUser');
+  };
+
+  window.prepareEditUser = async (uid) => {
+    const docSnap = await getDoc(doc(db, "users", uid));
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      document.getElementById('userModalTitle').textContent = 'Edit Akun: ' + data.name;
+      document.getElementById('editUserId').value = uid;
+      document.getElementById('userNameInput').value = data.name;
+      document.getElementById('userRole').value = data.role;
+      
+      // Hide email/password for edit (usually handled via a separate reset flow)
+      document.getElementById('userAuthFields').style.display = 'none';
+      document.getElementById('userEmail').required = false;
+      document.getElementById('userPassword').required = false;
+      
+      // Set values and handle UI
+      document.getElementById('userRole').value = data.role;
+      handleRoleChange();
+
+      if (data.role === 'guru') {
+        document.getElementById('singleSekolah').value = data.sekolahId || '';
+        userAssignments = [];
+      } else if (data.role === 'siswa') {
+        document.getElementById('singleSekolah').value = data.sekolahId || '';
+        window.renderSingleMapel(); // Populate mapels first
+        document.getElementById('singleMapel').value = (data.mapelIds && data.mapelIds.length > 0) ? data.mapelIds[0] : '';
+        userAssignments = [];
+      } else {
+        if (data.assignments) {
+          userAssignments = [...data.assignments];
+        } else if (data.sekolahId) {
+          userAssignments = [{ sekolahId: data.sekolahId, mapelIds: data.mapelIds || [] }];
+        } else {
+          userAssignments = [];
+        }
+      }
+      
+      renderCurrentAssignments();
+      openModal('modalUser');
+    }
+  };
+
+  window.handleRoleChange = () => {
+    const role = document.getElementById('userRole').value;
+    const assignmentSection = document.getElementById('assignmentSection');
+    const singleSekolahGroup = document.getElementById('singleSekolahGroup');
+    const singleMapelGroup = document.getElementById('singleMapelGroup');
+    const singleSekolah = document.getElementById('singleSekolah');
+    const singleMapel = document.getElementById('singleMapel');
+
+    if (role === 'guru') {
+      assignmentSection.style.display = 'none';
+      singleSekolahGroup.style.display = 'block';
+      singleMapelGroup.style.display = 'none';
+      singleSekolah.required = true;
+      singleMapel.required = false;
+    } else if (role === 'siswa') {
+      assignmentSection.style.display = 'none';
+      singleSekolahGroup.style.display = 'block';
+      singleMapelGroup.style.display = 'block';
+      singleSekolah.required = true;
+      singleMapel.required = true;
+      window.renderSingleMapel();
+    } else {
+      assignmentSection.style.display = 'block';
+      singleSekolahGroup.style.display = 'none';
+      singleMapelGroup.style.display = 'none';
+      singleSekolah.required = false;
+      singleMapel.required = false;
+    }
+  };
+
+  window.renderSingleMapel = () => {
+    const sId = document.getElementById('singleSekolah').value;
+    if (!sId) {
+      document.getElementById('singleMapel').innerHTML = '<option value="" disabled selected>Pilih sekolah dahulu</option>';
+      return;
+    }
+    const mapels = allMapel.filter(m => m.sekolahId === sId);
+    let options = '<option value="" disabled selected>-- Pilih Mata Pelajaran --</option>';
+    if (mapels.length === 0) {
+      options = '<option value="" disabled selected>Belum ada mapel di sekolah ini</option>';
+    } else {
+      mapels.forEach(m => {
+        options += `<option value="${m.id}">${m.icon} ${m.nama}</option>`;
+      });
+    }
+    document.getElementById('singleMapel').innerHTML = options;
+  };
+
+  window.renderMapelCheckboxes = () => {
+    const sId = document.getElementById('assignmentSekolah').value;
+    const mapels = allMapel.filter(m => m.sekolahId === sId);
+    let html = '';
+    if (mapels.length === 0) {
+      html = '<div style="color:var(--color-error); font-size:0.8rem; padding:0.5rem;">Belum ada mapel di sekolah ini.</div>';
+    } else {
+      mapels.forEach(m => {
+        html += `
+          <label class="checkbox-label">
+            <input type="checkbox" class="mapel-check" value="${m.id}">
+            <span>${m.icon} ${m.nama}</span>
+          </label>`;
+      });
+    }
+    document.getElementById('assignmentMapelCheckboxes').innerHTML = html;
+  };
+
+  window.addAssignment = () => {
+    const sId = document.getElementById('assignmentSekolah').value;
+    if (!sId) return showToast('Pilih sekolah', 'warning');
+    
+    const selectedMapels = Array.from(document.querySelectorAll('.mapel-check:checked')).map(c => c.value);
+    
+    // Check if school already added
+    const existing = userAssignments.find(a => a.sekolahId === sId);
+    if (existing) {
+      existing.mapelIds = [...new Set([...existing.mapelIds, ...selectedMapels])];
+    } else {
+      userAssignments.push({ sekolahId: sId, mapelIds: selectedMapels });
+    }
+    
+    renderCurrentAssignments();
+    // Reset checkboxes
+    document.querySelectorAll('.mapel-check').forEach(c => c.checked = false);
+  };
+
+  function renderCurrentAssignments() {
+    const container = document.getElementById('currentAssignments');
+    let html = '';
+    userAssignments.forEach((as, idx) => {
+      const s = allSekolah.find(sk => sk.id === as.sekolahId);
+      html += `
+        <div class="assignment-tag">
+          ${s?.nama || 'Deleted'} (${as.mapelIds.length} Mapel)
+          <span class="remove" onclick="removeAssignment(${idx})">×</span>
+        </div>`;
+    });
+    container.innerHTML = html || '<div style="color:var(--color-gray-400); font-size:0.85rem;">Belum ada penugasan ditambahkan.</div>';
+  }
+
+  window.removeAssignment = (idx) => {
+    userAssignments.splice(idx, 1);
+    renderCurrentAssignments();
+  };
+
+  document.getElementById('formUser').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editUid = document.getElementById('editUserId').value;
+    const btn = document.getElementById('btnSaveUser');
+    btn.disabled = true; btn.textContent = 'Memproses...';
+
+    const name = document.getElementById('userNameInput').value;
+    const role = document.getElementById('userRole').value;
+
+    try {
+      let uid = editUid;
+      
+      if (!editUid) {
+        // CREATE NEW USER
+        const email = document.getElementById('userEmail').value;
+        const password = document.getElementById('userPassword').value;
+        const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        uid = userCred.user.uid;
+        await secondarySignOut(secondaryAuth);
+      }
+
+      let finalAssignments = [];
+      let finalSekolahId = '';
+      let finalMapelIds = [];
+      
+      if (role === 'guru') {
+        finalSekolahId = document.getElementById('singleSekolah').value;
+      } else if (role === 'siswa') {
+        finalSekolahId = document.getElementById('singleSekolah').value;
+        const sMapel = document.getElementById('singleMapel').value;
+        if (sMapel) finalMapelIds = [sMapel];
+      } else {
+        // Cek jika ada mapel yang dicentang tapi belum diklik "Tambahkan Penugasan"
+        const pendingMapels = Array.from(document.querySelectorAll('.mapel-check:checked')).map(c => c.value);
+        if (pendingMapels.length > 0) {
+          window.addAssignment(); // Auto-add pending assignments
+        }
+
+        if (userAssignments.length === 0) {
+          showToast('Harap tambahkan minimal 1 sekolah & mapel untuk Tentor', 'warning');
+          btn.disabled = false; btn.textContent = 'Simpan Akun';
+          return;
+        }
+        
+        finalAssignments = userAssignments;
+        finalSekolahId = userAssignments.length > 0 ? userAssignments[0].sekolahId : '';
+        finalMapelIds = finalAssignments.length > 0 ? finalAssignments[0].mapelIds : [];
+      }
+
+      // Prepare firestore data
+      const userData = {
+        name: name,
+        role: role,
+        assignments: finalAssignments,
+        sekolahId: finalSekolahId,
+        mapelIds: finalMapelIds,
+        updatedAt: serverTimestamp()
+      };
+
+      if (!editUid) {
+        userData.uid = uid;
+        userData.email = document.getElementById('userEmail').value;
+        userData.createdAt = serverTimestamp();
+        userData.isActive = true;
+        await setDoc(doc(db, 'users', uid), userData);
+      } else {
+        await updateDoc(doc(db, 'users', uid), userData);
+      }
+
+      // Sync user to Mapel docs (Cleanup old refs first would be better, but arrayUnion/Remove is safer)
+      // 3. LINK USER TO MAPEL DOCUMENTS (For easier querying later)
+      // Map role to correct field in Mapel doc
+      let updateField = '';
+      if (role === 'tentor') updateField = 'tentorIds';
+      else if (role === 'siswa') updateField = 'siswaIds';
+      else if (role === 'guru') updateField = 'guruIds';
+      
+      let mapelsToSync = [];
+      if (role === 'siswa' && finalMapelIds.length > 0) {
+        mapelsToSync = finalMapelIds;
+      } else if (role === 'tentor' && finalAssignments.length > 0) {
+        mapelsToSync = finalAssignments.flatMap(a => a.mapelIds);
+      }
+      
+      if (updateField && mapelsToSync.length > 0) {
+        const updatePromises = mapelsToSync.map(mId => {
+          return updateDoc(doc(db, "mapel", mId), {
+            [updateField]: arrayUnion(uid)
+          });
+        });
+        await Promise.all(updatePromises);
+      }
+
+      showToast(editUid ? 'Akun diperbarui' : 'Akun dibuat', 'success');
+      closeModal('modalUser');
+      await fetchUsers();
+    } catch (err) {
+      console.error(err);
+      showToast('Gagal: ' + err.message, 'error');
+    }
+    btn.disabled = false; btn.textContent = 'Simpan Akun';
+  });
+
+  window.handleDeleteUser = async (uid) => {
+    if (confirm('Hapus akun ini? Akun Authentication akan tetap ada (butuh Admin SDK untuk hapus total), tapi akses dashboard akan dicabut.')) {
+      try {
+        await deleteDoc(doc(db, "users", uid));
+        showToast('Data akun dicabut', 'info');
+        await fetchUsers();
+      } catch (err) { showToast('Gagal', 'error'); }
+    }
+  };
+
+  // Logout
+  document.getElementById('btnLogout').addEventListener('click', logoutUser);
+</script>
+</body>
+</html>

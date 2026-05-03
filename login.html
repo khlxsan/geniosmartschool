@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Genio Smart School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    body { background: linear-gradient(135deg, #8E0000 0%, #C62828 45%, #1565C0 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .auth-wrap { width: 100%; max-width: 440px; }
+    .auth-logo { text-align: center; margin-bottom: 2rem; }
+    .auth-logo-icon { width: 64px; height: 64px; background: white; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 900; color: var(--color-primary); margin-bottom: 0.75rem; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+    .auth-logo h1 { font-size: 1.6rem; font-weight: 900; color: white; }
+    .auth-logo p { font-size: 0.88rem; color: rgba(255,255,255,0.7); }
+    .auth-card { background: white; border-radius: 24px; padding: 2.5rem; box-shadow: 0 25px 60px rgba(0,0,0,0.25); }
+    .auth-title { font-size: 1.3rem; font-weight: 800; color: var(--color-gray-800); margin-bottom: 0.25rem; text-align: center;}
+    .auth-subtitle { font-size: 0.88rem; color: var(--color-gray-500); margin-bottom: 2rem; text-align: center; }
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .form-control { padding-left: 2.75rem; }
+    .input-icon { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--color-gray-400); font-size: 1rem; pointer-events: none; }
+    .auth-footer { text-align: center; margin-top: 1.5rem; font-size: 0.82rem; color: var(--color-gray-500); }
+    .loading-btn { position: relative; }
+    .loading-btn .btn-text { transition: opacity 0.2s; }
+    .loading-btn.loading .btn-text { opacity: 0; }
+    .loading-btn::after { content: ''; position: absolute; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; opacity: 0; transition: opacity 0.2s; }
+    .loading-btn.loading::after { opacity: 1; }
+    .show-pass { position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%); background: none; cursor: pointer; color: var(--color-gray-400); border: none; font-size: 1rem; transition: color 0.2s; }
+    .show-pass:hover { color: var(--color-primary); }
+  </style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-logo">
+    <div class="auth-logo-icon">G</div>
+    <h1>Genio Smart School</h1>
+    <p>Platform Bimbingan Belajar Terpadu</p>
+  </div>
+
+  <div class="auth-card">
+    <h2 class="auth-title">Masuk ke Sistem</h2>
+    <p class="auth-subtitle">Gunakan kredensial yang diberikan oleh pihak sekolah</p>
+    
+    <form id="formLogin" novalidate>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">📧</span>
+          <input type="email" class="form-control" id="loginEmail" placeholder="nama@email.com" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" class="form-control" id="loginPassword" placeholder="Password kamu" required/>
+          <button type="button" class="show-pass" onclick="togglePass('loginPassword', this)">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-full loading-btn" id="btnLogin" style="margin-top: 1rem;">
+        <span class="btn-text">Masuk ke Dashboard</span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Lupa password atau belum punya akun?<br/>
+      Silakan hubungi Administrator.
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { loginUser, redirectByRole } from './js/auth.js';
+
+window.togglePass = function(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+};
+
+// Login form
+document.getElementById('formLogin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('btnLogin');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  
+  const result = await loginUser(
+    document.getElementById('loginEmail').value.trim(),
+    document.getElementById('loginPassword').value
+  );
+  
+  if (result.success) {
+    redirectByRole(result.userData.role);
+  } else {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

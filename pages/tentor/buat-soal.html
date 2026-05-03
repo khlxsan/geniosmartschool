@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Buat Soal — Genio Smart School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/style.css"/>
+  <link rel="stylesheet" href="../../css/dashboard.css"/>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo">G</div>
+      <div class="sidebar__brand">Genio<span>Smart School</span></div>
+    </div>
+    
+    <div class="sidebar__user">
+      <div class="sidebar__avatar" id="userInitial">T</div>
+      <div class="sidebar__user-info">
+        <div class="sidebar__username" id="userName">Memuat...</div>
+        <span class="sidebar__role-badge sidebar__role-badge--tentor">Tentor</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-title">Menu Utama</div>
+      <a href="dashboard.html" class="sidebar__nav-item">
+        <span class="nav-icon">🏠</span>
+        <span>Beranda</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">📚</span>
+        <span>Mata Pelajaran Saya</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">📄</span>
+        <span>Materi & Modul</span>
+      </a>
+      <a href="buat-soal.html" class="sidebar__nav-item active">
+        <span class="nav-icon">📝</span>
+        <span>Bank Soal</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">🎥</span>
+        <span>Rekaman Zoom</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="sidebar__logout" id="btnLogout">
+        <span class="nav-icon">🚪</span>
+        <span>Keluar Sistem</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="topbar__menu-btn" id="menuBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1 class="topbar__page-title">Buat Soal Latihan</h1>
+          <span class="topbar__subtitle">Tambahkan pertanyaan pilihan ganda ke mata pelajaran Anda</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="grid grid-2" style="grid-template-columns: 1.5fr 1fr; align-items: start;">
+        
+        <!-- Form Tambah Soal -->
+        <div class="section-card">
+          <div class="section-card__header">
+            <h2 class="section-card__title">Formulir Pertanyaan</h2>
+          </div>
+          <div class="section-card__body">
+            <form id="formSoal">
+              <!-- Info Pertemuan -->
+              <div class="form-group" style="background: var(--color-gray-50); padding: 1rem; border-radius: 8px; border: 1px solid var(--color-gray-200);">
+                <label class="form-label" style="margin-bottom: 0.2rem; color: var(--color-gray-500);">Menambahkan Soal Ke:</label>
+                <div id="infoPertemuan" style="font-weight: 600; color: var(--color-primary);">Memuat data...</div>
+                <input type="hidden" id="hiddenMapelId">
+                <input type="hidden" id="hiddenPertemuanId">
+              </div>
+
+              <hr style="border: 0; border-top: 1px solid var(--color-gray-100); margin: 1.5rem 0;">
+
+              <!-- Pertanyaan -->
+              <div class="form-group">
+                <label class="form-label">Pertanyaan <span class="required">*</span></label>
+                <textarea class="form-control" id="soalPertanyaan" rows="4" placeholder="Tuliskan pertanyaan di sini..." required></textarea>
+              </div>
+
+              <!-- Opsi Jawaban -->
+              <div class="grid grid-2 gap-md mb-md">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Opsi A <span class="required">*</span></label>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="radio" name="kunciJawaban" value="A" required>
+                    <input type="text" class="form-control" id="opsiA" placeholder="Jawaban A" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Opsi B <span class="required">*</span></label>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="radio" name="kunciJawaban" value="B">
+                    <input type="text" class="form-control" id="opsiB" placeholder="Jawaban B" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Opsi C <span class="required">*</span></label>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="radio" name="kunciJawaban" value="C">
+                    <input type="text" class="form-control" id="opsiC" placeholder="Jawaban C" required>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label">Opsi D <span class="required">*</span></label>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="radio" name="kunciJawaban" value="D">
+                    <input type="text" class="form-control" id="opsiD" placeholder="Jawaban D" required>
+                  </div>
+                </div>
+              </div>
+              <p class="form-hint" style="margin-bottom: 1.5rem; color: var(--color-primary);">* Pilih salah satu radio button di sebelah kiri untuk menentukan <strong>Kunci Jawaban</strong> yang benar.</p>
+
+              <!-- Poin -->
+              <div class="form-group">
+                <label class="form-label">Bobot Nilai / Poin <span class="required">*</span></label>
+                <input type="number" class="form-control" id="soalPoin" value="10" min="1" max="100" style="max-width: 150px;" required>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="btnSimpanSoal">Simpan Soal ke Database</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Daftar Soal Preview -->
+        <div class="section-card">
+          <div class="section-card__header">
+            <h2 class="section-card__title">Daftar Soal di Pertemuan Ini</h2>
+          </div>
+          <div class="section-card__body" style="padding: 0;">
+            <div id="soalList" style="max-height: 600px; overflow-y: auto;">
+              <div class="text-center" style="padding: 2rem; color: var(--color-gray-500);">
+                Memuat soal...
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { protectPage, logoutUser } from '../../js/auth.js';
+  import { db } from '../../js/firebase-config.js';
+  import { collection, query, where, getDocs, addDoc, serverTimestamp, doc, updateDoc, increment, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { showToast } from '../../js/utils.js';
+
+  let currentUser;
+  const urlParams = new URLSearchParams(window.location.search);
+  const mapelId = urlParams.get('mapelId');
+  const pertemuanId = urlParams.get('pertemuanId');
+
+  if (!mapelId || !pertemuanId) {
+    alert("Parameter tidak lengkap. Harap masuk dari halaman kelola pertemuan.");
+    window.location.href = 'dashboard.html';
+  }
+
+  // Protect page (only 'tentor' allowed)
+  try {
+    currentUser = await protectPage('tentor');
+    
+    // Set UI
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+    
+    document.getElementById('hiddenMapelId').value = mapelId;
+    document.getElementById('hiddenPertemuanId').value = pertemuanId;
+
+    loadInfo();
+    loadSoalList(pertemuanId);
+  } catch (error) {
+    console.error("Auth error:", error);
+  }
+
+  async function loadInfo() {
+    try {
+      const mapelDoc = await getDoc(doc(db, "mapel", mapelId));
+      const pertDoc = await getDoc(doc(db, "pertemuan", pertemuanId));
+      
+      let mName = "Mapel";
+      let pName = "Pertemuan";
+      
+      if(mapelDoc.exists()) mName = mapelDoc.data().nama;
+      if(pertDoc.exists()) pName = pertDoc.data().judul;
+
+      document.getElementById('infoPertemuan').textContent = `${mName} — ${pName}`;
+    } catch(e) { console.error(e); }
+  }
+
+  // Load Soal List for the selected Pertemuan
+  async function loadSoalList(pertId) {
+    const listContainer = document.getElementById('soalList');
+    listContainer.innerHTML = '<div class="text-center" style="padding: 2rem;"><div class="gs-spinner" style="margin: 0 auto;"></div></div>';
+    
+    try {
+      const q = query(collection(db, "soal"), where("pertemuanId", "==", pertId));
+      const querySnapshot = await getDocs(q);
+      
+      if (querySnapshot.empty) {
+        listContainer.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--color-gray-500);">Belum ada soal untuk pertemuan ini.</div>';
+        return;
+      }
+
+      let html = '';
+      let index = 1;
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        html += `
+          <div style="padding: 1.5rem; border-bottom: 1px solid var(--color-gray-100);">
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem;">SOAL ${index} • POIN: ${data.poin}</div>
+            <div style="font-weight: 600; color: var(--color-gray-800); margin-bottom: 1rem;">${data.pertanyaan}</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.85rem;">
+              <div style="padding: 0.4rem 0.8rem; border-radius: 6px; background: ${data.kunciJawaban === 'A' ? 'var(--color-success-bg)' : 'var(--color-gray-50)'}; border: 1px solid ${data.kunciJawaban === 'A' ? 'var(--color-success)' : 'var(--color-gray-200)'}">A. ${data.opsiA}</div>
+              <div style="padding: 0.4rem 0.8rem; border-radius: 6px; background: ${data.kunciJawaban === 'B' ? 'var(--color-success-bg)' : 'var(--color-gray-50)'}; border: 1px solid ${data.kunciJawaban === 'B' ? 'var(--color-success)' : 'var(--color-gray-200)'}">B. ${data.opsiB}</div>
+              <div style="padding: 0.4rem 0.8rem; border-radius: 6px; background: ${data.kunciJawaban === 'C' ? 'var(--color-success-bg)' : 'var(--color-gray-50)'}; border: 1px solid ${data.kunciJawaban === 'C' ? 'var(--color-success)' : 'var(--color-gray-200)'}">C. ${data.opsiC}</div>
+              <div style="padding: 0.4rem 0.8rem; border-radius: 6px; background: ${data.kunciJawaban === 'D' ? 'var(--color-success-bg)' : 'var(--color-gray-50)'}; border: 1px solid ${data.kunciJawaban === 'D' ? 'var(--color-success)' : 'var(--color-gray-200)'}">D. ${data.opsiD}</div>
+            </div>
+          </div>
+        `;
+        index++;
+      });
+      
+      listContainer.innerHTML = html;
+    } catch (error) {
+      console.error("Error fetching soal:", error);
+      listContainer.innerHTML = '<div class="text-center text-error" style="padding: 2rem;">Gagal memuat bank soal.</div>';
+    }
+  }
+
+  // Handle Form Submit (Save Soal)
+  document.getElementById('formSoal').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSimpanSoal');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+
+    const mId = document.getElementById('hiddenMapelId').value;
+    const pId = document.getElementById('hiddenPertemuanId').value;
+    const kunciRadio = document.querySelector('input[name="kunciJawaban"]:checked');
+
+    if (!mId || !pId) {
+      showToast('Kesalahan data pertemuan', 'error');
+      btn.disabled = false; btn.textContent = 'Simpan Soal ke Database';
+      return;
+    }
+
+    try {
+      // 1. Tambah soal ke koleksi 'soal'
+      await addDoc(collection(db, "soal"), {
+        mapelId: mId,
+        pertemuanId: pId,
+        tentorId: currentUser.uid,
+        pertanyaan: document.getElementById('soalPertanyaan').value,
+        opsiA: document.getElementById('opsiA').value,
+        opsiB: document.getElementById('opsiB').value,
+        opsiC: document.getElementById('opsiC').value,
+        opsiD: document.getElementById('opsiD').value,
+        kunciJawaban: kunciRadio.value,
+        poin: parseInt(document.getElementById('soalPoin').value),
+        createdAt: serverTimestamp()
+      });
+
+      // (Optional) Update jumlah soal di mapel bisa tetap dipertahankan atau dipindah ke pertemuan
+      // Untuk backward compatibility, biarkan update ke mapel juga
+      const mapelRef = doc(db, "mapel", mId);
+      await updateDoc(mapelRef, {
+        soalCount: increment(1)
+      });
+
+      showToast('Soal berhasil disimpan', 'success');
+      
+      // Reset form kecuali Mapel
+      document.getElementById('soalPertanyaan').value = '';
+      document.getElementById('opsiA').value = '';
+      document.getElementById('opsiB').value = '';
+      document.getElementById('opsiC').value = '';
+      document.getElementById('opsiD').value = '';
+      kunciRadio.checked = false;
+      document.getElementById('soalPoin').value = '10';
+
+      // Reload Soal List
+      loadSoalList(pId);
+
+    } catch (error) {
+      console.error("Error adding soal: ", error);
+      showToast('Gagal menyimpan soal', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Soal ke Database';
+    }
+  });
+
+  // Logout
+  document.getElementById('btnLogout').addEventListener('click', logoutUser);
+
+  // Mobile Menu
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+
+  menuBtn.addEventListener('click', () => {
+    sidebar.classList.add('open');
+    overlay.classList.add('show');
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+</script>
+</body>
+</html>

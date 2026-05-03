@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mata Pelajaran — Genio Smart School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/style.css"/>
+  <link rel="stylesheet" href="../../css/dashboard.css"/>
+  <style>
+    .breadcrumb { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--color-gray-500); }
+    .breadcrumb a { color: var(--color-primary); text-decoration: none; font-weight: 500; }
+    .breadcrumb a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo">G</div>
+      <div class="sidebar__brand">Genio<span>Smart School</span></div>
+    </div>
+    
+    <div class="sidebar__user">
+      <div class="sidebar__avatar" id="userInitial">T</div>
+      <div class="sidebar__user-info">
+        <div class="sidebar__username" id="userName">Memuat...</div>
+        <span class="sidebar__role-badge sidebar__role-badge--tentor">Tentor</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-title">Menu Utama</div>
+      <a href="dashboard.html" class="sidebar__nav-item active">
+        <span class="nav-icon">🏠</span>
+        <span>Beranda (Sekolah)</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="sidebar__logout" id="btnLogout">
+        <span class="nav-icon">🚪</span>
+        <span>Keluar Sistem</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar__left">
+        <div>
+          <h1 class="topbar__page-title" id="pageTitle">Mata Pelajaran</h1>
+          <span class="topbar__subtitle">Pilih mapel untuk mengelola pertemuan</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="breadcrumb">
+        <a href="dashboard.html">Beranda</a> <span>/</span> <span id="bcSekolah">Sekolah...</span>
+      </div>
+
+      <!-- Mapel List -->
+      <div class="section-card">
+        <div class="section-card__header">
+          <h2 class="section-card__title">Daftar Mata Pelajaran yang Anda Ampu</h2>
+        </div>
+        <div class="section-card__body">
+          <div id="mapelContainer" class="mapel-grid">
+            <div class="text-center" style="grid-column: 1 / -1; padding: 2rem;">
+              <div class="gs-spinner" style="margin: 0 auto 1rem;"></div>
+              <p>Memuat mata pelajaran...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { protectPage, logoutUser } from '../../js/auth.js';
+  import { db } from '../../js/firebase-config.js';
+  import { collection, query, where, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { showToast } from '../../js/utils.js';
+
+  let currentUser;
+  const urlParams = new URLSearchParams(window.location.search);
+  const sekolahId = urlParams.get('sekolahId');
+
+  if (!sekolahId) {
+    window.location.href = 'dashboard.html';
+  }
+
+  // Protect page (only 'tentor' allowed)
+  try {
+    currentUser = await protectPage('tentor');
+    
+    // Set UI
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+    
+    loadData();
+  } catch (error) {
+    console.error("Auth error:", error);
+  }
+
+  async function loadData() {
+    try {
+      // Get detail sekolah
+      const sekolahDoc = await getDoc(doc(db, "sekolah", sekolahId));
+      if (sekolahDoc.exists()) {
+        document.getElementById('bcSekolah').textContent = sekolahDoc.data().nama;
+        document.getElementById('pageTitle').textContent = 'Mapel di ' + sekolahDoc.data().nama;
+      }
+
+      // Ambil daftar mapelId dari userAssignments
+      const userDoc = await getDoc(doc(db, "users", currentUser.uid));
+      const userData = userDoc.data();
+      const assignment = (userData.assignments || []).find(a => a.sekolahId === sekolahId);
+
+      const container = document.getElementById('mapelContainer');
+
+      if (!assignment || !assignment.mapelIds || assignment.mapelIds.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-state__icon">📚</div>
+            <h3 class="empty-state__title">Belum Ada Mapel</h3>
+            <p class="empty-state__desc">Anda tidak ditugaskan di mata pelajaran manapun di sekolah ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Ambil detail setiap mapel
+      let html = '';
+      for (const mId of assignment.mapelIds) {
+        const mapelDoc = await getDoc(doc(db, "mapel", mId));
+        if (mapelDoc.exists()) {
+          const mData = mapelDoc.data();
+          html += `
+            <a href="pertemuan.html?sekolahId=${sekolahId}&mapelId=${mapelDoc.id}" class="mapel-card">
+              <div class="mapel-card__icon" style="background: var(--color-primary-bg); color: var(--color-primary);">
+                ${mData.icon || '📚'}
+              </div>
+              <h3 class="mapel-card__name">${mData.nama}</h3>
+              <div class="mapel-card__info">Klik untuk kelola pertemuan</div>
+            </a>
+          `;
+        }
+      }
+      
+      container.innerHTML = html;
+    } catch (error) {
+      console.error("Error fetching mapel:", error);
+      document.getElementById('mapelContainer').innerHTML = `<div class="text-center text-error" style="grid-column: 1 / -1; padding: 2rem;">Gagal memuat data.</div>`;
+    }
+  }
+
+  document.getElementById('btnLogout').addEventListener('click', logoutUser);
+</script>
+</body>
+</html>

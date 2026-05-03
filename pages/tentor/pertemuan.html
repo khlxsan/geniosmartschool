@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kelola Pertemuan — Genio Smart School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/style.css"/>
+  <link rel="stylesheet" href="../../css/dashboard.css"/>
+  <style>
+    .breadcrumb { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--color-gray-500); }
+    .breadcrumb a { color: var(--color-primary); text-decoration: none; font-weight: 500; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    
+    .pertemuan-card { background: white; border: 1px solid var(--color-gray-200); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+    .pertemuan-header { padding: 1.25rem; background: var(--color-gray-50); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-gray-200); }
+    .pertemuan-title { font-weight: 700; font-size: 1.1rem; color: var(--color-gray-800); }
+    .pertemuan-date { font-size: 0.8rem; color: var(--color-gray-500); }
+    .pertemuan-body { padding: 1.25rem; }
+    
+    .content-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .content-box { border: 1px solid var(--color-gray-200); border-radius: 8px; padding: 1rem; }
+    .content-box-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    
+    .materi-list { margin-top: 0.5rem; }
+    .materi-item { font-size: 0.85rem; padding: 0.4rem 0; border-bottom: 1px dashed var(--color-gray-200); display: flex; justify-content: space-between;}
+    .materi-item a { color: var(--color-primary); text-decoration: none; }
+    .materi-item a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo">G</div>
+      <div class="sidebar__brand">Genio<span>Smart School</span></div>
+    </div>
+    
+    <div class="sidebar__user">
+      <div class="sidebar__avatar" id="userInitial">T</div>
+      <div class="sidebar__user-info">
+        <div class="sidebar__username" id="userName">Memuat...</div>
+        <span class="sidebar__role-badge sidebar__role-badge--tentor">Tentor</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-title">Menu Utama</div>
+      <a href="dashboard.html" class="sidebar__nav-item">
+        <span class="nav-icon">🏠</span>
+        <span>Beranda (Sekolah)</span>
+      </a>
+      <a href="#" class="sidebar__nav-item active" id="navMapel">
+        <span class="nav-icon">📚</span>
+        <span>Mata Pelajaran</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="sidebar__logout" id="btnLogout">
+        <span class="nav-icon">🚪</span>
+        <span>Keluar Sistem</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar__left">
+        <div>
+          <h1 class="topbar__page-title" id="pageTitle">Daftar Pertemuan</h1>
+          <span class="topbar__subtitle">Kelola materi, soal, dan kelas virtual</span>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <button class="btn btn-primary" onclick="openModal('modalPertemuan')">+ Buat Pertemuan</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="breadcrumb">
+        <a href="dashboard.html">Beranda</a> <span>/</span> 
+        <a href="#" id="bcSekolah">Sekolah...</a> <span>/</span>
+        <span id="bcMapel">Mapel...</span>
+      </div>
+
+      <div id="pertemuanContainer">
+        <div class="text-center" style="padding: 3rem;">
+          <div class="gs-spinner" style="margin: 0 auto 1rem;"></div>
+          <p>Memuat pertemuan...</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Buat Pertemuan -->
+<div class="modal-overlay" id="modalPertemuan">
+  <div class="modal">
+    <div class="modal__header">
+      <h3 class="modal__title">Buat Pertemuan Baru</h3>
+      <button class="modal__close" onclick="closeModal('modalPertemuan')">×</button>
+    </div>
+    <form id="formPertemuan">
+      <div class="modal__body">
+        <div class="form-group">
+          <label class="form-label">Judul Pertemuan <span class="required">*</span></label>
+          <input type="text" class="form-control" id="pertJudul" placeholder="Contoh: Pertemuan 1 - Aljabar" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deskripsi Singkat</label>
+          <textarea class="form-control" id="pertDeskripsi" rows="3" placeholder="Topik bahasan..."></textarea>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="submit" class="btn btn-primary" id="btnSavePert">Buat Pertemuan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Tambah Zoom/Materi -->
+<div class="modal-overlay" id="modalKonten">
+  <div class="modal">
+    <div class="modal__header">
+      <h3 class="modal__title" id="kontenModalTitle">Tambah Konten</h3>
+      <button class="modal__close" onclick="closeModal('modalKonten')">×</button>
+    </div>
+    <form id="formKonten">
+      <div class="modal__body">
+        <input type="hidden" id="kontenPertId">
+        <input type="hidden" id="kontenTipe">
+        
+        <div class="form-group" id="formGroupLink">
+          <label class="form-label">URL / Link <span class="required">*</span></label>
+          <input type="url" class="form-control" id="kontenUrl" placeholder="https://..." required>
+        </div>
+        <div class="form-group" id="formGroupJudulMateri">
+          <label class="form-label">Judul Materi <span class="required">*</span></label>
+          <input type="text" class="form-control" id="kontenJudulMateri" placeholder="Modul PDF Bab 1">
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="submit" class="btn btn-primary" id="btnSaveKonten">Simpan Konten</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+  import { protectPage, logoutUser } from '../../js/auth.js';
+  import { db } from '../../js/firebase-config.js';
+  import { collection, query, where, getDocs, doc, getDoc, addDoc, serverTimestamp, updateDoc, arrayUnion, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { showToast } from '../../js/utils.js';
+
+  let currentUser;
+  const urlParams = new URLSearchParams(window.location.search);
+  const sekolahId = urlParams.get('sekolahId');
+  const mapelId = urlParams.get('mapelId');
+
+  if (!sekolahId || !mapelId) {
+    window.location.href = 'dashboard.html';
+  }
+
+  // Protect page
+  try {
+    currentUser = await protectPage('tentor');
+    
+    // Set UI
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('navMapel').href = `mapel.html?sekolahId=${sekolahId}`;
+    
+    loadData();
+    loadPertemuan();
+  } catch (error) {
+    console.error("Auth error:", error);
+  }
+
+  async function loadData() {
+    try {
+      const sekolahDoc = await getDoc(doc(db, "sekolah", sekolahId));
+      if (sekolahDoc.exists()) {
+        const a = document.getElementById('bcSekolah');
+        a.textContent = sekolahDoc.data().nama;
+        a.href = `mapel.html?sekolahId=${sekolahId}`;
+      }
+
+      const mapelDoc = await getDoc(doc(db, "mapel", mapelId));
+      if (mapelDoc.exists()) {
+        document.getElementById('bcMapel').textContent = mapelDoc.data().nama;
+        document.getElementById('pageTitle').textContent = `Pertemuan: ${mapelDoc.data().nama}`;
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadPertemuan() {
+    const container = document.getElementById('pertemuanContainer');
+    try {
+      const q = query(
+        collection(db, "pertemuan"), 
+        where("mapelId", "==", mapelId),
+        orderBy("createdAt", "asc")
+      );
+      
+      const snap = await getDocs(q);
+      
+      if (snap.empty) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state__icon">🗓️</div>
+            <h3 class="empty-state__title">Belum Ada Pertemuan</h3>
+            <p class="empty-state__desc">Anda belum membuat pertemuan untuk mata pelajaran ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      snap.forEach((d) => {
+        const data = d.data();
+        const dateStr = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) : 'Baru saja';
+        
+        // Materi HTML
+        let materiHtml = '';
+        if (data.materiLinks && data.materiLinks.length > 0) {
+          data.materiLinks.forEach(m => {
+            materiHtml += `<div class="materi-item"><a href="${m.url}" target="_blank">📄 ${m.judul}</a></div>`;
+          });
+        } else {
+          materiHtml = '<div style="color:var(--color-gray-400); font-size:0.8rem;">Belum ada materi.</div>';
+        }
+
+        html += `
+          <div class="pertemuan-card">
+            <div class="pertemuan-header">
+              <div>
+                <div class="pertemuan-title">${data.judul}</div>
+                <div class="pertemuan-date">Dibuat: ${dateStr}</div>
+              </div>
+            </div>
+            <div class="pertemuan-body">
+              <p style="font-size:0.85rem; color:var(--color-gray-600); margin-bottom:1rem;">${data.deskripsi || 'Tidak ada deskripsi.'}</p>
+              
+              <div class="content-grid">
+                <!-- Video Zoom -->
+                <div class="content-box">
+                  <div class="content-box-title">🎥 Video Meeting (Zoom/Meet)</div>
+                  ${data.zoomLink 
+                    ? `<a href="${data.zoomLink}" target="_blank" class="btn btn-secondary btn-sm" style="margin-top:0.5rem; display:inline-block;">Buka Link Meeting</a>`
+                    : `<button class="btn btn-outline btn-sm" style="margin-top:0.5rem;" onclick="prepareAddKonten('${d.id}', 'zoom')">+ Set Link Zoom</button>`
+                  }
+                </div>
+                
+                <!-- Materi Latihan -->
+                <div class="content-box">
+                  <div class="content-box-title">
+                    📚 Materi & Modul 
+                    <button class="btn-icon" style="margin-left:auto; font-size:1rem; cursor:pointer; background:none; border:none; color:var(--color-primary);" onclick="prepareAddKonten('${d.id}', 'materi')">+</button>
+                  </div>
+                  <div class="materi-list">${materiHtml}</div>
+                </div>
+
+                <!-- Soal Latihan -->
+                <div class="content-box">
+                  <div class="content-box-title">📝 Soal Latihan</div>
+                  <div style="font-size:0.85rem; color:var(--color-gray-500); margin:0.5rem 0;">Tambahkan soal pilihan ganda spesifik untuk sesi ini.</div>
+                  <a href="buat-soal.html?pertemuanId=${d.id}&mapelId=${mapelId}" class="btn btn-accent btn-sm">Kelola Soal Latihan</a>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    } catch (error) {
+      console.error(error);
+      // Fallback if index is missing (orderBy might need index)
+      if (error.message.includes('index')) {
+        showToast('Membutuhkan index Firestore, query mungkin tidak urut.', 'warning');
+      } else {
+        container.innerHTML = `<div class="text-center text-error" style="padding: 2rem;">Gagal memuat data.</div>`;
+      }
+    }
+  }
+
+  // Modals
+  window.openModal = (id) => document.getElementById(id).classList.add('active');
+  window.closeModal = (id) => {
+    document.getElementById(id).classList.remove('active');
+    if(id === 'modalPertemuan') document.getElementById('formPertemuan').reset();
+    if(id === 'modalKonten') document.getElementById('formKonten').reset();
+  };
+
+  // Buat Pertemuan
+  document.getElementById('formPertemuan').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSavePert');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+    try {
+      await addDoc(collection(db, "pertemuan"), {
+        mapelId: mapelId,
+        sekolahId: sekolahId,
+        tentorId: currentUser.uid,
+        judul: document.getElementById('pertJudul').value,
+        deskripsi: document.getElementById('pertDeskripsi').value,
+        zoomLink: "",
+        materiLinks: [],
+        createdAt: serverTimestamp()
+      });
+      showToast('Pertemuan berhasil dibuat', 'success');
+      closeModal('modalPertemuan');
+      loadPertemuan();
+    } catch (err) {
+      showToast('Gagal: ' + err.message, 'error');
+    }
+    btn.disabled = false; btn.textContent = 'Buat Pertemuan';
+  });
+
+  // Tambah Konten
+  window.prepareAddKonten = (pertId, tipe) => {
+    document.getElementById('kontenPertId').value = pertId;
+    document.getElementById('kontenTipe').value = tipe;
+    
+    if (tipe === 'zoom') {
+      document.getElementById('kontenModalTitle').textContent = 'Set Link Zoom / Meet';
+      document.getElementById('formGroupJudulMateri').style.display = 'none';
+      document.getElementById('kontenJudulMateri').required = false;
+    } else {
+      document.getElementById('kontenModalTitle').textContent = 'Tambah Link Materi (Drive/PDF)';
+      document.getElementById('formGroupJudulMateri').style.display = 'block';
+      document.getElementById('kontenJudulMateri').required = true;
+    }
+    openModal('modalKonten');
+  };
+
+  document.getElementById('formKonten').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSaveKonten');
+    btn.disabled = true;
+    
+    const pertId = document.getElementById('kontenPertId').value;
+    const tipe = document.getElementById('kontenTipe').value;
+    const url = document.getElementById('kontenUrl').value;
+    
+    try {
+      const docRef = doc(db, "pertemuan", pertId);
+      
+      if (tipe === 'zoom') {
+        await updateDoc(docRef, { zoomLink: url });
+        showToast('Link Zoom tersimpan', 'success');
+      } else {
+        const judul = document.getElementById('kontenJudulMateri').value;
+        await updateDoc(docRef, {
+          materiLinks: arrayUnion({ judul: judul, url: url })
+        });
+        showToast('Materi ditambahkan', 'success');
+      }
+      closeModal('modalKonten');
+      loadPertemuan();
+    } catch (err) {
+      showToast('Gagal: ' + err.message, 'error');
+    }
+    btn.disabled = false;
+  });
+
+  document.getElementById('btnLogout').addEventListener('click', logoutUser);
+</script>
+</body>
+</html>

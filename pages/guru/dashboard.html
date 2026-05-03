@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Guru — Genio Smart School</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../../css/style.css"/>
+  <link rel="stylesheet" href="../../css/dashboard.css"/>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar Overlay for Mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__header">
+      <div class="sidebar__logo">G</div>
+      <div class="sidebar__brand">Genio<span>Smart School</span></div>
+    </div>
+    
+    <div class="sidebar__user">
+      <div class="sidebar__avatar" id="userInitial">G</div>
+      <div class="sidebar__user-info">
+        <div class="sidebar__username" id="userName">Memuat...</div>
+        <span class="sidebar__role-badge sidebar__role-badge--guru">Guru / Admin</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-title">Menu Utama</div>
+      <a href="#" class="sidebar__nav-item active">
+        <span class="nav-icon">📊</span>
+        <span>Ringkasan</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">👨‍🎓</span>
+        <span>Data Siswa</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">📈</span>
+        <span>Laporan Nilai</span>
+      </a>
+      <a href="#" class="sidebar__nav-item">
+        <span class="nav-icon">📚</span>
+        <span>Mata Pelajaran</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <button class="sidebar__logout" id="btnLogout">
+        <span class="nav-icon">🚪</span>
+        <span>Keluar Sistem</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="topbar__menu-btn" id="menuBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1 class="topbar__page-title">Dashboard Guru</h1>
+          <span class="topbar__subtitle">Pantau perkembangan siswa dan akademik</span>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <div class="topbar__greeting">Halo, <strong id="greetingName">Guru</strong>! 👋</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card stat-card--primary">
+          <div class="stat-card__icon stat-card__icon--primary">👨‍🎓</div>
+          <div>
+            <div class="stat-card__value">124</div>
+            <div class="stat-card__label">Total Siswa</div>
+            <div class="stat-card__change stat-card__change--up">↑ 12% dari bulan lalu</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--secondary">
+          <div class="stat-card__icon stat-card__icon--secondary">🧑‍💻</div>
+          <div>
+            <div class="stat-card__value">18</div>
+            <div class="stat-card__label">Total Tentor</div>
+            <div class="stat-card__change stat-card__change--up">↑ 2 tentor baru</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--accent">
+          <div class="stat-card__icon stat-card__icon--accent">📚</div>
+          <div>
+            <div class="stat-card__value">12</div>
+            <div class="stat-card__label">Mata Pelajaran</div>
+            <div class="stat-card__change">Aktif</div>
+          </div>
+        </div>
+        <div class="stat-card stat-card--success">
+          <div class="stat-card__icon stat-card__icon--success">📈</div>
+          <div>
+            <div class="stat-card__value">82.5</div>
+            <div class="stat-card__label">Rata-rata Nilai</div>
+            <div class="stat-card__change stat-card__change--up">↑ +2.5 poin</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Students Table -->
+      <div class="section-card">
+        <div class="section-card__header">
+          <h2 class="section-card__title">Siswa Terbaru</h2>
+          <button class="btn btn-outline btn-sm">Lihat Semua</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="gs-table">
+            <thead>
+              <tr>
+                <th>Nama Siswa</th>
+                <th>Email</th>
+                <th>Terdaftar Pada</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+              <tr>
+                <td colspan="4" class="text-center" style="padding: 2rem;">Memuat data siswa...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+  import { protectPage, logoutUser } from '../../js/auth.js';
+  import { db } from '../../js/firebase-config.js';
+  import { collection, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { formatDateShort } from '../../js/utils.js';
+
+  // Protect page (only 'guru' allowed)
+  let currentUser;
+  try {
+    currentUser = await protectPage('guru');
+    
+    // Set UI with user data
+    document.getElementById('userName').textContent = currentUser.name;
+    document.getElementById('greetingName').textContent = currentUser.name.split(' ')[0];
+    document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+    
+    loadRecentStudents();
+  } catch (error) {
+    console.error("Auth error:", error);
+  }
+
+  // Load recent students
+  async function loadRecentStudents() {
+    const tbody = document.getElementById('studentTableBody');
+    try {
+      // Create query for recent students within the same school
+      const q = query(
+        collection(db, "users"), 
+        where("role", "==", "siswa"),
+        where("schoolCode", "==", currentUser.schoolCode),
+        orderBy("createdAt", "desc"),
+        limit(5)
+      );
+      
+      const querySnapshot = await getDocs(q);
+      
+      if (querySnapshot.empty) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="padding: 2rem;">Belum ada siswa yang mendaftar.</td></tr>`;
+        return;
+      }
+
+      let html = '';
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        html += `
+          <tr>
+            <td><strong>${data.name}</strong></td>
+            <td>${data.email}</td>
+            <td>${formatDateShort(data.createdAt)}</td>
+            <td><span class="badge badge-success">Aktif</span></td>
+          </tr>
+        `;
+      });
+      
+      tbody.innerHTML = html;
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      tbody.innerHTML = `<tr><td colspan="4" class="text-center text-error" style="padding: 2rem;">Gagal memuat data.</td></tr>`;
+    }
+  }
+
+  // Logout
+  document.getElementById('btnLogout').addEventListener('click', logoutUser);
+
+  // Mobile menu toggle
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const menuBtn = document.getElementById('menuBtn');
+
+  menuBtn.addEventListener('click', () => {
+    sidebar.classList.add('open');
+    overlay.classList.add('show');
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+</script>
+</body>
+</html>
